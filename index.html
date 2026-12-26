@@ -461,11 +461,14 @@ function vMake(){const us=selUnits();const P=pool();const T=S.test;
  <button class="btn main w100" style="margin-top:10px" data-act="make">${T?'つくりなおす':'小テストをつくる'}</button></div></div>
  <div>${T?`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(T.title)} <span class="small muted">${T.items.length}問</span></h2><div class="row"><button class="btn sm ghost" data-act="addOne">＋1問</button><button class="btn sm" data-tab="print">印刷へ</button><button class="btn sm" data-tab="share">画面で解く</button><button class="btn sm ghost" data-act="saveT">保存</button></div></div>${T.items.map((it,i)=>qHTML(it,i,true)).join('')}</div>`:'<div class="card"><p class="muted">左で教科・単元・形式を選んで［小テストをつくる］を押してください。1問ずつ ⟳ でほかの問題に入れかえられます。</p></div>'}
  ${S.tests.length?`<div class="card"><h3 style="margin-top:0">保存した小テスト</h3>${S.tests.map(t=>`<div class="row"><b>${esc(t.title)}</b><span class="small muted">${esc(t.sub||'')} ${t.items.length}問</span><button class="btn sm ghost" data-open="${t.id}">開く</button><button class="btn sm ghost" data-delt="${t.id}">✕</button></div>`).join('')}</div>`:''}</div></div>`}
-function vBank(){const q=S.bq||'';const L=allQ().filter(x=>x.s===S.subj&&(!q||x.q.includes(q)||x.a.includes(q)));
+function bankHTML(){const q=S.bq||'';const L=allQ().filter(x=>x.s===S.subj&&(!q||x.q.includes(q)||x.a.includes(q)));return `<tr><th>単元</th><th>形式</th><th>問題</th><th>答え</th><th>使う</th><th></th></tr>${L.map(x=>`<tr><td class="small">${esc(SUBJ[x.s][x.u]||'')}</td><td>${KN[x.k]}</td><td>${esc(x.q)}${x.wr.length?`<div class="small muted">誤答：${x.wr.map(esc).join('／')}</div>`:''}</td><td>${esc(x.a)}</td><td><input type="checkbox" data-off="${x.id}" ${S.off[x.id]?'':'checked'}></td><td>${x.id.startsWith('m')?`<button class="btn sm ghost" data-delmy="${x.id}">✕</button>`:''}</td></tr>`).join('')}`}
+// 結果の所だけ書きかえる（入力らんを作り直すと、かな漢字の変換がとぎれるため）
+function upBank(){const h=$('#bkt');if(h)h.innerHTML=bankHTML()}
+function vBank(){const q=S.bq||'';
  $('#main').innerHTML=`<div class="card"><div class="row"><div class="chips">${Object.keys(SUBJ).map(s=>`<button class="chip ${S.subj===s?'on':''}" data-subj="${s}">${s}</button>`).join('')}</div><input class="inp" id="bq" placeholder="さがす" value="${esc(q)}" style="width:180px"></div></div>
  <div class="card"><h2>問題を追加（${esc(S.subj)}）</h2><p class="small muted">1行に1問。<b>単元番号｜形式｜問題｜答え｜誤答1｜誤答2｜誤答3｜解説</b>（形式は c=選択 t=○× f=穴うめ s=記述、単元番号は ${SUBJ[S.subj].map((u,i)=>`${i}=${u}`).join('、')}）。穴うめの別解は「/」で区切る。</p>
  <textarea class="inp" id="addT" style="min-height:90px" placeholder="0|c|新しい問題文|正しい答え|まちがい1|まちがい2|まちがい3|解説"></textarea><div class="row" style="margin-top:6px"><button class="btn main" data-act="addMy">追加</button><span class="small muted">自作 ${S.my.filter(x=>x.s===S.subj).length}問</span></div></div>
- <div class="card"><div class="tblw"><table class="t bk"><tr><th>単元</th><th>形式</th><th>問題</th><th>答え</th><th>使う</th><th></th></tr>${L.map(x=>`<tr><td class="small">${esc(SUBJ[x.s][x.u]||'')}</td><td>${KN[x.k]}</td><td>${esc(x.q)}${x.wr.length?`<div class="small muted">誤答：${x.wr.map(esc).join('／')}</div>`:''}</td><td>${esc(x.a)}</td><td><input type="checkbox" data-off="${x.id}" ${S.off[x.id]?'':'checked'}></td><td>${x.id.startsWith('m')?`<button class="btn sm ghost" data-delmy="${x.id}">✕</button>`:''}</td></tr>`).join('')}</table></div>
+ <div class="card"><div class="tblw"><table class="t bk" id="bkt">${bankHTML()}</table></div>
  <p class="small muted">「使う」を外した問題は小テストに出ません。計算問題（${GEN.filter(g=>g.s===S.subj).map(g=>g.n).join('・')||'なし'}）は毎回数字が変わります。</p></div>`}
 // ---- 印刷
 function seeded(seed){let s=seed>>>0||1;return ()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
@@ -537,7 +540,7 @@ document.addEventListener('change',e=>{const t=e.target;if(SH)return;
  const m={nq:['n',v=>Math.max(1,Math.min(50,+v||10))],ti:['title',v=>v],su:['sub',v=>v],pt:['pt',v=>+v||1],fs:['fs',v=>Math.max(10,Math.min(22,+v||15))]};
  if(m[t.id]){S[m[t.id][0]]=m[t.id][1](t.value);if(S.test&&t.id==='ti')S.test.title=t.value;if(S.test&&t.id==='su')S.test.sub=t.value;save();render();return}
  if(t.id==='ug'){S.useGen=t.checked;save();render()}else if(t.id==='ab'){S.ab=t.checked;save()}else if(t.id==='ky'){S.key=t.checked;save()}});
-document.addEventListener('input',e=>{if(e.target.id==='bq'){S.bq=e.target.value;const p=e.target.selectionStart;render();const b=$('#bq');b.focus();b.setSelectionRange(p,p)}});
+document.addEventListener('input',e=>{if(e.target.id==='bq'){S.bq=e.target.value;upBank()}});
 async function boot(){const m=location.hash.match(/#k=([A-Za-z0-9_-]+)/);if(m){try{const T=fat(await unpack(m[1]));let saved=null;try{saved=JSON.parse(localStorage.getItem('kotest-maker.ans.'+T.id)||'null')}catch(e){}SH=saved&&saved.done?{...saved,T}:{T,ans:[],name:'',done:false}}catch(e){toast('リンクが読みこめませんでした')}}render()}
 window.addEventListener('hashchange',()=>{SH=null;boot()});
 $('#logo').onclick=()=>{if(SH){if(!SH.done)return;}SH=null;history.replaceState(null,'',location.pathname);S.tab='make';render()};
