@@ -1,0 +1,27 @@
+{
+  "name": "コテストメーカー｜保体・技術・情報の小テスト",
+  "short_name": "コテストメーカー",
+  "description": "保健・体育理論・技術・情報の問題が約120問と、毎回数字が変わる計算問題（2進数・電力・速度伝達比など）が入っています。単元と形式（選択／○×／穴うめ／記述）と問題数を選ぶと小テストができ、1問ずつ入れかえ・並べかえ・自作問題の追加もできま",
+  "id": "/kotest-maker/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0e7490",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
